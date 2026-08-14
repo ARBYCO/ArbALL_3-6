@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#246b5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Arbyco Ling Lern v3.6</title>
+
+<style>
+:root{
+  --bg:#f4f7fb;--card:#fff;--text:#202936;--muted:#697586;--border:#dbe4eb;
+  --accent:#315f7d;--accent-dark:#23475f;--accent2:#e8f1f7;--warm:#f7efe2;
+  --danger:#a33b3b;--shadow:0 12px 32px rgba(35,58,74,.09)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1050px;margin:26px auto;padding:0 16px calc(50px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(30px,4vw,44px);margin:0 0 6px}
+.lead{margin:0 0 18px;color:var(--muted);font-size:17px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:700;margin:0 0 7px}
+textarea,select,button{font:inherit}
+textarea{width:100%;min-height:160px;padding:14px;border:1px solid var(--border);border-radius:12px;resize:vertical;font-size:17px;line-height:1.55;outline:none}
+select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,107,90,.12)}
+.actions,.ocr-actions,.always-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button,.linkbtn,.file-label{
+  border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px
+}
+.primary{background:var(--accent);color:#fff}
+.secondary,.linkbtn,.file-label{background:#eef2f3;color:var(--text)}
+.danger{background:#f8eaea;color:var(--danger)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.reader{font-size:20px;line-height:1.95;min-height:100px}
+.word{display:inline-block;padding:0 2px;border-radius:5px;cursor:pointer}
+.word:hover,.word:focus{background:var(--accent2);outline:none}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.section-head h2{margin:0;font-size:21px}
+.hint{color:var(--muted);font-size:14px}
+.tooltip{
+  position:fixed;z-index:9999;min-width:260px;max-width:340px;background:#17212b;color:#fff;
+  border-radius:14px;padding:13px 14px;box-shadow:0 15px 38px rgba(0,0,0,.28);opacity:0;
+  transform:translateY(5px);transition:.09s;pointer-events:auto
+}
+.tooltip.show{opacity:1;transform:translateY(0)}
+.tooltip .term{font-size:20px;font-weight:800;margin-bottom:5px}
+.tooltip .translation{font-size:17px;margin-bottom:8px}
+.tooltip .status{font-size:13px;color:#c7d1db}
+.tooltip .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tooltip button{padding:7px 10px;border-radius:8px;background:#31404f;color:white}
+.tooltip button.starred{background:#7a6423}
+.vocab-empty{color:var(--muted);font-style:italic}
+.vocab-list{display:grid;gap:9px}
+.vocab-row{display:grid;grid-template-columns:1.1fr 1.4fr auto;gap:10px;align-items:center;border-top:1px solid #edf0f1;padding-top:9px}
+.vocab-row:first-child{border-top:0}
+.vocab-word{font-weight:800}
+.vocab-trans{color:#36424c}
+.smallbtn{padding:7px 10px;background:#f1f3f4}
+.notice{margin-top:12px;padding:10px 12px;background:#f6fbf9;border:1px solid #cfe4dd;border-radius:10px;color:#365c52;font-size:14px;line-height:1.5}
+.error{color:#ffc9c9}
+.badge{display:inline-block;padding:3px 7px;background:#eef4f2;border-radius:999px;font-size:12px;color:#46645c}
+.statusbar{
+  display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px
+}
+.statuspill{padding:6px 9px;border-radius:999px;background:#eef2f3;font-size:13px}
+.statuspill.ok{background:#e5f3ee;color:#215c4d}
+.statuspill.warn{background:#fff3d6;color:#6b5314}
+.installbox{display:none;margin-bottom:18px;padding:12px 14px;border:1px solid #cfe4dd;border-radius:12px;background:#f7fbfa}
+.installbox.show{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+.scanner-panel{margin-top:14px;border:1px solid var(--border);border-radius:14px;padding:14px;background:#fafcfc}
+.scanner-title{font-weight:800;margin-bottom:9px}
+.scanner-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scanner-option{border:1px solid var(--border);background:white;color:var(--text);padding:10px 8px;min-height:60px;text-align:center}
+.scanner-option.active{background:var(--accent2);border-color:var(--accent);color:#174d40}
+.scanner-help{margin-top:11px;padding:11px 12px;border-radius:10px;background:#eef5f3;color:#36584f;line-height:1.45;font-size:14px}
+.external-tools{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+.external-tools.show{display:flex}
+.clipboard-note{font-size:12px;color:var(--muted);margin-top:8px}
+
+.ocr-status{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f3f6f7;color:#4b5963;font-size:14px;display:none}
+.ocr-status.show{display:block}
+.ocr-progress{height:8px;background:#dde5e7;border-radius:999px;overflow:hidden;margin-top:8px}
+.ocr-progress-bar{height:100%;width:0%;background:var(--accent);transition:width .2s ease}
+.preview-wrap{display:none;margin-top:12px}
+.preview-wrap.show{display:block}
+.preview-wrap img{max-width:100%;max-height:360px;border:1px solid var(--border);border-radius:12px;display:block}
+
+.camera-box{display:none;margin-top:14px;border:1px solid var(--border);border-radius:14px;padding:12px;background:#111}
+.camera-box.show{display:block}
+.camera-box video{display:block;width:100%;max-height:68vh;background:#000;border-radius:10px;object-fit:contain}
+.camera-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.camera-controls .secondary{background:#fff;color:#17212b}
+.camera-controls .primary{background:#2b8a70}
+.share-note{margin-top:10px;padding:10px 12px;background:#eef5f3;border-radius:10px;font-size:14px;line-height:1.5}
+@media(max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .scanner-options{grid-template-columns:1fr 1fr}
+  .reader{font-size:18px;line-height:1.85}
+  .vocab-row{grid-template-columns:1fr auto}
+  .vocab-trans{grid-column:1/-1}
+  .wrap{margin-top:16px}
+  .card{padding:16px}
+}
+
+.full-translation textarea{
+  min-height:190px;
+  background:#fbfcfc;
+}
+.translation-progress{
+  display:none;
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#f3f6f7;
+  color:#4b5963;
+  font-size:14px;
+}
+.translation-progress.show{display:block}
+.translation-progress-track{
+  height:8px;
+  background:#dde5e7;
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:8px;
+}
+.translation-progress-bar{
+  height:100%;
+  width:0%;
+  background:var(--accent);
+  transition:width .2s ease;
+}
+
+
+.speech-speed{margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fafcfc}
+.speech-speed-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.speech-speed label{margin:0;min-width:150px}
+.speech-speed input[type="range"]{flex:1 1 240px;min-width:180px;accent-color:var(--accent)}
+.speech-rate-value{min-width:54px;text-align:center;font-weight:800;padding:5px 8px;border-radius:999px;background:var(--accent2);color:#174d40}
+.speech-speed-note{margin-top:6px;font-size:12px;color:var(--muted)}
+
+
+body{
+  background:
+    radial-gradient(circle at 8% 0%, rgba(49,95,125,.09), transparent 29%),
+    radial-gradient(circle at 96% 4%, rgba(185,139,78,.08), transparent 24%),
+    var(--bg);
+}
+.app-hero{
+  background:linear-gradient(135deg,#315f7d,#244a63 62%,#203c50);
+  color:#fff;
+  padding:24px 26px;
+  border-radius:22px;
+  margin-bottom:18px;
+  box-shadow:0 16px 40px rgba(36,72,95,.18);
+  position:relative;
+  overflow:hidden;
+}
+.app-hero::after{
+  content:"Aa";
+  position:absolute;
+  right:25px;
+  top:0;
+  font-size:92px;
+  font-weight:800;
+  letter-spacing:-8px;
+  color:rgba(255,255,255,.07);
+}
+.app-hero h1{color:#fff;margin:0 0 7px;font-size:clamp(32px,5vw,52px)}
+.app-hero .lead{color:rgba(255,255,255,.84);margin:0;max-width:800px}
+.brand-tag{
+  display:inline-block;
+  font-size:13px;
+  font-weight:750;
+  margin-bottom:8px;
+  padding:5px 9px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12)
+}
+.card{border-radius:18px}
+.reader{
+  background:#fbfdff;
+  border:1px solid #e0e8ef;
+  border-radius:14px;
+  padding:18px;
+}
+.word:hover,.word:focus{
+  background:#dcecf5;
+  box-shadow:0 0 0 2px #dcecf5
+}
+.full-translation{
+  border-color:#e8dccb
+}
+.full-translation textarea{
+  background:#fffdf9;
+  border-color:#e8dccb
+}
+.sentence-action{background:#496476 !important}
+.sentence-box{
+  margin-top:10px;
+  padding:10px 11px;
+  background:#22313d;
+  border:1px solid #3c4d59;
+  border-radius:10px
+}
+.sentence-original{
+  font-size:12px;
+  line-height:1.4;
+  color:#c8d4dc;
+  margin-bottom:6px
+}
+.sentence-translated{
+  font-size:15px;
+  line-height:1.45;
+  color:#fff
+}
+.context-hint{
+  margin-top:9px;
+  padding:8px 10px;
+  border-radius:9px;
+  background:#eef5f9;
+  color:#476271;
+  font-size:13px
+}
+.primary{background:var(--accent)}
+.primary:hover{background:var(--accent-dark)}
+.notice{background:#f6fafc;border-color:#d2e1e9;color:#405b6b}
+.scanner-panel{background:linear-gradient(180deg,#fbfdfe,#f7fafc)}
+.tooltip{max-width:410px}
+@media(max-width:760px){
+  .app-hero{padding:19px 17px;border-radius:17px}
+  .app-hero::after{font-size:65px;right:12px;top:9px}
+}
+
+
+.runtime-error{
+  display:none;
+  margin:12px 0 18px;
+  padding:12px 14px;
+  border:1px solid #e4b7b7;
+  background:#fff1f1;
+  color:#7b2929;
+  border-radius:12px;
+  line-height:1.45;
+}
+.runtime-error.show{display:block}
+
+
+.top-input-actions,.file-import-row,.main-flow-actions,.section-header-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top-input-actions{margin:0 0 12px}.file-import-row,.main-flow-actions{margin-top:12px}
+.text-area-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.text-area-head label{margin:0}.inline-clear{background:#f5eded;color:#8a3d3d}
+.mode-panel{display:none;margin:12px 0 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:#f9fbfc}
+.mode-panel.show{display:block}
+.scanner-app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.scanner-app-btn{min-height:72px;border:1px solid var(--border);background:#fff;color:var(--text);padding:9px;text-align:center}
+.scanner-app-btn.active{background:var(--accent2);border-color:var(--accent)}
+.section-hidden{display:none}.section-hidden.show{display:block}
+.info-btn{width:30px;height:30px;border-radius:50%;padding:0;background:#eaf2f7;color:#315f7d;font:900 16px Georgia,serif}
+.info-modal-backdrop{display:none;position:fixed;inset:0;z-index:12000;background:rgba(18,28,36,.45);padding:18px;align-items:center;justify-content:center}
+.info-modal-backdrop.show{display:flex}.info-modal{width:min(520px,100%);max-height:82vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.info-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.info-modal-head h3{margin:0}.info-modal-close{width:34px;height:34px;border-radius:50%;padding:0;background:#eef2f3}
+.info-modal-body{line-height:1.55;color:#43515c}.main-flow-actions button{min-width:180px}
+@media(max-width:760px){.scanner-app-grid{grid-template-columns:1fr 1fr}.main-flow-actions button{flex:1 1 160px}}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+
+<body>
+<main class="wrap">
+  <header class="app-hero">
+    <div class="brand-tag">📚 keeleõpe · OCR · kontekstitõlge</div>
+    <h1>Arbyco Ling Lern</h1>
+    <p class="lead">Keeleõpperakendus teksti skannimiseks, kontekstitõlkeks, häälduse harjutamiseks ja uute sõnade õppimiseks.</p>
+  </header>
+  <div id="runtimeError" class="runtime-error">
+    <strong>Rakenduse skripti viga:</strong>
+    <span id="runtimeErrorText"></span>
+  </div>
+
+
+  <div class="statusbar">
+    <span id="httpsStatus" class="statuspill">HTTPS: kontrollin…</span>
+    <span id="swStatus" class="statuspill">PWA: kontrollin…</span>
+    <span id="standaloneStatus" class="statuspill">Paigaldus: kontrollin…</span>
+  </div>
+
+  <div id="installBox" class="installbox">
+    <div><strong>Paigalda Arbyco Ling Lern telefoni.</strong> Pärast paigaldamist saab rakendus avaneda eraldi ikoonist.</div>
+    <button id="installBtn" class="primary">📲 Paigalda</button>
+  </div>
+
+  <section class="card">
+    <div class="grid">
+      <div>
+        <label for="sourceLang">Lähtekeel</label>
+        <select id="sourceLang">
+          <option value="en" selected>Inglise</option>
+          <option value="et">Eesti</option>
+          <option value="de">Saksa</option>
+          <option value="fi">Soome</option>
+          <option value="ru">Vene</option>
+          <option value="es">Hispaania</option>
+          <option value="bg">Bulgaaria</option>
+          <option value="uk">Ukraina</option>
+        </select>
+      </div>
+      <div>
+        <label for="targetLang">Tõlkekeel</label>
+        <select id="targetLang">
+          <option value="et" selected>Eesti</option>
+          <option value="en">Inglise</option>
+          <option value="ru">Vene</option>
+          <option value="de">Saksa</option>
+          <option value="fi">Soome</option>
+          <option value="es">Hispaania</option>
+          <option value="bg">Bulgaaria</option>
+          <option value="uk">Ukraina</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="speech-speed">
+      <div class="speech-speed-row">
+        <label for="speechRate">🔊 Häälduse kiirus</label>
+        <input id="speechRate" type="range" min="0.5" max="1.2" step="0.1" value="0.7">
+        <span id="speechRateValue" class="speech-rate-value">0,7×</span>
+      </div>
+      <div class="speech-speed-note">0,5× = aeglane · 1,0× = tavaline kiirus</div>
+    </div>
+
+    <div class="top-input-actions">
+      <button type="button" class="primary" id="scanTextBtn">📷 Skaneeri tekst</button>
+      <button type="button" class="secondary" id="addFromFileBtn">📁 Lisa tekst failist</button>
+      <button type="button" class="info-btn" data-info="input">i</button>
+    </div>
+
+    <div id="scanModePanel" class="mode-panel">
+      <div class="scanner-title">Skanneri valik</div>
+      <div class="scanner-app-grid">
+        <button type="button" class="scanner-app-btn" data-open-scanner="textfairy">🧚<br>Text Fairy</button>
+        <button type="button" class="scanner-app-btn" data-open-scanner="lens">🔎<br>Google Lens</button>
+        <button type="button" class="scanner-app-btn" data-open-scanner="internal">📷<br>Sisekaamera/skanner</button>
+        <button type="button" class="scanner-app-btn" data-open-scanner="adobe">📄<br>Adobe Scan</button>
+      </div>
+      <div class="file-import-row">
+        <label class="file-label" for="imageInput">🖼 Impordi pilt</label>
+        <label class="file-label" for="pdfInput">📄 Impordi PDF fail</label>
+        <button type="button" class="info-btn" data-info="scanner">i</button>
+      </div>
+    </div>
+
+    <div id="fileModePanel" class="mode-panel">
+      <div class="file-import-row" style="margin-top:0">
+        <label class="file-label" for="imageInput">🖼 Impordi pilt</label>
+        <label class="file-label" for="pdfInput">📄 Impordi PDF fail</label>
+        <button type="button" class="info-btn" data-info="file">i</button>
+      </div>
+    </div>
+
+    <div id="cameraBox" class="camera-box">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <canvas id="cameraCanvas" hidden></canvas>
+      <div class="camera-controls">
+        <button id="takePhotoBtn" class="primary">📸 Tee foto ja tuvasta tekst</button>
+        <button id="redetectBtn" class="secondary">🔄 Tuvasta uuesti</button>
+        <button id="closeCameraBtn" class="secondary">✕ Sulge kaamera</button>
+      </div>
+    </div>
+
+
+    <div class="text-area-head">
+      <label for="inputText">Õpitav/tõlgitav tekst</label>
+      <button type="button" class="inline-clear" id="clearInputBtn">Tühjenda</button>
+    </div>
+    <textarea id="inputText">I bought a new computer yesterday. The children went to school in the morning and returned home in the afternoon.</textarea>
+
+    <input id="imageInput" type="file" accept="image/*" hidden>
+    <input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden>
+
+    <div id="previewWrap" class="preview-wrap"><img id="imagePreview" alt="OCR eelvaade"></div>
+    <div id="ocrStatus" class="ocr-status">
+      <div id="ocrStatusText">Valmistan tekstituvastust ette…</div>
+      <div class="ocr-progress"><div id="ocrProgressBar" class="ocr-progress-bar"></div></div>
+    </div>
+
+    <div class="main-flow-actions">
+      <button class="primary" id="learnBtn">📚 Õpi</button>
+      <button class="primary" id="translateAllBtnTop">🌐 Tõlgi kogu tekst</button>
+    </div>
+  </section>
+
+  <section id="learningSection" class="card section-hidden">
+    <div class="section-head">
+      <h2>Õppetekst</h2>
+      <div class="section-header-actions">
+        <span class="hint">Hiir: osuta · telefon: puuduta</span>
+        <button type="button" class="secondary" id="clearLearningBtn">Tühjenda</button>
+        <button type="button" class="info-btn" data-info="learning">i</button>
+      </div>
+    </div>
+    <div id="reader" class="reader"></div>
+  </section>
+
+  <section id="translationSection" class="card full-translation section-hidden">
+    <div class="section-head">
+      <h2>Teksti tõlge</h2>
+      <div class="section-header-actions">
+        <span id="fullTranslationLang" class="hint">Inglise → Eesti</span>
+        <button class="secondary" id="copyTranslationBtn">📋 Kopeeri</button>
+        <button class="secondary" id="clearTranslationBtn">Tühjenda</button>
+        <button type="button" class="info-btn" data-info="translation">i</button>
+      </div>
+    </div>
+
+    <textarea id="translatedText" readonly
+      placeholder="Siia ilmub kogu sisestatud teksti tõlge valitud tõlkekeelde."></textarea>
+
+    <div id="translationProgress" class="translation-progress">
+      <div id="translationProgressText">Tõlgin…</div>
+      <div class="translation-progress-track">
+        <div id="translationProgressBar" class="translation-progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="notice">
+      Pikem tekst jagatakse automaatselt väiksemateks osadeks ja tõlgitakse järjest.
+      Tõlkesuund määratakse ülal valitud lähte- ja tõlkekeele järgi.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>⭐ Õpitavad sõnad</h2>
+      <span id="countBadge" class="badge">0 sõna</span>
+    </div>
+    <div id="vocab"></div>
+    <div class="actions">
+      <button class="secondary" id="exportBtn">Ekspordi CSV</button>
+      <button class="danger" id="clearVocabBtn">Kustuta kõik</button>
+    </div>
+  </section>
+</main>
+
+<div id="tooltip" class="tooltip" aria-live="polite"></div>
+<div id="infoModalBackdrop" class="info-modal-backdrop">
+  <div class="info-modal" role="dialog" aria-modal="true">
+    <div class="info-modal-head"><h3 id="infoModalTitle">Info</h3><button id="infoModalClose" class="info-modal-close">✕</button></div>
+    <div id="infoModalBody" class="info-modal-body"></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('error', function(e){
+  const box = document.getElementById('runtimeError');
+  const text = document.getElementById('runtimeErrorText');
+  if(box && text){
+    text.textContent = ' ' + (e.message || 'tundmatu viga');
+    box.classList.add('show');
+  }
+});
+window.addEventListener('unhandledrejection', function(e){
+  const box = document.getElementById('runtimeError');
+  const text = document.getElementById('runtimeErrorText');
+  if(box && text){
+    text.textContent = ' ' + (e.reason?.message || e.reason || 'tundmatu Promise viga');
+    box.classList.add('show');
+  }
+});
+
+const input = document.getElementById('inputText');
+const reader = document.getElementById('reader');
+const tooltip = document.getElementById('tooltip');
+const sourceLang = document.getElementById('sourceLang');
+const targetLang = document.getElementById('targetLang');
+const vocabBox = document.getElementById('vocab');
+const countBadge = document.getElementById('countBadge');
+const imageInput = document.getElementById('imageInput');
+const pdfInput = document.getElementById('pdfInput');
+const previewWrap = document.getElementById('previewWrap');
+const imagePreview = document.getElementById('imagePreview');
+const ocrStatus = document.getElementById('ocrStatus');
+const ocrStatusText = document.getElementById('ocrStatusText');
+const ocrProgressBar = document.getElementById('ocrProgressBar');
+const speechRate = document.getElementById('speechRate');
+const speechRateValue = document.getElementById('speechRateValue');
+const scanTextBtn = document.getElementById('scanTextBtn');
+const addFromFileBtn = document.getElementById('addFromFileBtn');
+const scanModePanel = document.getElementById('scanModePanel');
+const fileModePanel = document.getElementById('fileModePanel');
+const clearInputBtn = document.getElementById('clearInputBtn');
+const learnBtn = document.getElementById('learnBtn');
+const translateAllBtnTop = document.getElementById('translateAllBtnTop');
+const learningSection = document.getElementById('learningSection');
+const translationSection = document.getElementById('translationSection');
+const clearLearningBtn = document.getElementById('clearLearningBtn');
+const cameraBox = document.getElementById('cameraBox');
+const cameraVideo = document.getElementById('cameraVideo');
+const cameraCanvas = document.getElementById('cameraCanvas');
+const takePhotoBtn = document.getElementById('takePhotoBtn');
+const closeCameraBtn = document.getElementById('closeCameraBtn');
+const redetectBtn = document.getElementById('redetectBtn');
+const infoModalBackdrop = document.getElementById('infoModalBackdrop');
+const infoModalTitle = document.getElementById('infoModalTitle');
+const infoModalBody = document.getElementById('infoModalBody');
+const infoModalClose = document.getElementById('infoModalClose');
+
+const copyTranslationBtn = document.getElementById('copyTranslationBtn');
+const clearTranslationBtn = document.getElementById('clearTranslationBtn');
+const translatedText = document.getElementById('translatedText');
+const fullTranslationLang = document.getElementById('fullTranslationLang');
+const translationProgress = document.getElementById('translationProgress');
+const translationProgressText = document.getElementById('translationProgressText');
+const translationProgressBar = document.getElementById('translationProgressBar');
+
+const OCR_LANG = {en:'eng',et:'est',ru:'rus',de:'deu',fi:'fin',es:'spa',bg:'bul',uk:'ukr'};
+const SPEECH_LANG = {en:'en-US',et:'et-EE',ru:'ru-RU',de:'de-DE',fi:'fi-FI',es:'es-ES',bg:'bg-BG',uk:'uk-UA'};
+const VOCAB_KEY = 'keeleapp_vocab_v3';
+const SPEECH_RATE_KEY = 'keeleapp_speech_rate_v1';
+const SHARE_DB = 'keele-app-share-db';
+const SHARE_STORE = 'incoming';
+
+const translateCache = new Map();
+const fullTranslationCache = new Map();
+let vocab = loadVocab();
+let hoverTimer = null;
+let activeWordEl = null;
+let tooltipPinned = false;
+let cameraStream = null;
+let deferredPrompt = null;
+
+function esc(s=''){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+}
+function normalizeWord(w){ return w.trim().replace(/^[’']+|[’']+$/g,'').toLowerCase(); }
+function setStatus(el, text, ok){
+  el.textContent = text;
+  el.classList.remove('ok','warn');
+  el.classList.add(ok ? 'ok' : 'warn');
+}
+
+// --- PWA staatus ja paigaldus ---
+const httpsStatus = document.getElementById('httpsStatus');
+const swStatus = document.getElementById('swStatus');
+const standaloneStatus = document.getElementById('standaloneStatus');
+const installBox = document.getElementById('installBox');
+const installBtn = document.getElementById('installBtn');
+
+setStatus(httpsStatus,
+  window.isSecureContext ? 'HTTPS: korras' : 'HTTPS: puudub',
+  window.isSecureContext
+);
+
+const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+setStatus(standaloneStatus, standalone ? 'Paigaldatud rakendusena' : 'Avatud brauseris', standalone);
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => setStatus(swStatus, 'PWA teenus: aktiivne', true))
+    .catch(err => {
+      console.error(err);
+      setStatus(swStatus, 'PWA teenus: viga', false);
+    });
+}else{
+  setStatus(swStatus, 'PWA teenus: puudub', false);
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBox.classList.add('show');
+});
+installBtn.addEventListener('click', async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBox.classList.remove('show');
+});
+window.addEventListener('appinstalled', () => {
+  installBox.classList.remove('show');
+  setStatus(standaloneStatus, 'Paigaldatud rakendusena', true);
+});
+
+// --- Sisestusviisid ja skannerid ---
+const infoContent={
+ input:{title:'Õpitav/tõlgitav tekst',body:'Sisesta tekst käsitsi, skanni see või impordi pildist/PDF-ist. Teksti saab enne õppimist või tõlkimist vabalt muuta.'},
+ scanner:{title:'Skanneri valik',body:'Sisekaamera/skanner avab rakenduse sisese kaamera. Väliste skannerite puhul proovitakse avada paigaldatud Androidi rakendus; kui see ei õnnestu, avaneb Google Play.'},
+ file:{title:'Lisa tekst failist',body:'Pildi puhul tehakse OCR. PDF-ist loetakse esmalt tekstikiht ja vajadusel tehakse OCR. Tulemuseks saadud tekst lisatakse automaatselt sisestusaknasse.'},
+ learning:{title:'Õppetekst',body:'Osuta või puuduta sõna. Hüpikaknas kuvatakse sõna tõlge, hääldus, sõnavarasse lisamine ning automaatselt kogu lause tõlge.'},
+ translation:{title:'Teksti tõlge',body:'Siin kuvatakse kogu sisestatud teksti tõlge valitud tõlkekeelde.'}
+};
+function openInfo(k){const d=infoContent[k];if(!d)return;infoModalTitle.textContent=d.title;infoModalBody.textContent=d.body;infoModalBackdrop.classList.add('show')}
+function closeInfo(){infoModalBackdrop.classList.remove('show')}
+document.querySelectorAll('[data-info]').forEach(b=>b.addEventListener('click',()=>openInfo(b.dataset.info)));
+infoModalClose.addEventListener('click',closeInfo);
+infoModalBackdrop.addEventListener('click',e=>{if(e.target===infoModalBackdrop)closeInfo()});
+
+scanTextBtn.addEventListener('click',()=>{scanModePanel.classList.toggle('show');fileModePanel.classList.remove('show')});
+addFromFileBtn.addEventListener('click',()=>{fileModePanel.classList.toggle('show');scanModePanel.classList.remove('show')});
+
+const scannerConfig={
+ lens:{packageName:'com.google.android.googlequicksearchbox',fallback:'https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox'},
+ textfairy:{packageName:'com.renard.ocr',fallback:'https://play.google.com/store/apps/details?id=com.renard.ocr'},
+ adobe:{packageName:'com.adobe.scan.android',fallback:'https://play.google.com/store/apps/details?id=com.adobe.scan.android'}
+};
+function isAndroid(){return /Android/i.test(navigator.userAgent)}
+function openExternalScanner(type){
+ const c=scannerConfig[type]; if(!c)return;
+ if(!isAndroid()){window.open(c.fallback,'_blank','noopener');return}
+ const f=encodeURIComponent(c.fallback);
+ window.location.href=`intent://launch/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${c.packageName};S.browser_fallback_url=${f};end`;
+}
+document.querySelectorAll('[data-open-scanner]').forEach(b=>b.addEventListener('click',async()=>{
+ document.querySelectorAll('[data-open-scanner]').forEach(x=>x.classList.toggle('active',x===b));
+ if(b.dataset.openScanner==='internal')await openInternalCamera();else openExternalScanner(b.dataset.openScanner)
+}));
+
+// --- Otsekaamera ---
+async function openInternalCamera(){
+  if(!navigator.mediaDevices?.getUserMedia || !window.isSecureContext){
+    alert('Otsekaamera vajab HTTPS-aadressi. Kasuta seni „Impordi pilt“ või ava PWA HTTPS-serverist.');
+    return;
+  }
+  try{
+    stopCamera();
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}},
+      audio:false
+    });
+    cameraVideo.srcObject = cameraStream;
+    cameraBox.classList.add('show');
+    await cameraVideo.play();
+  }catch(err){
+    console.error(err);
+    alert('Kaamerat ei saanud avada. Kontrolli brauseri kaameraõigust.');
+  }
+}
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(t=>t.stop());
+    cameraStream = null;
+  }
+  cameraVideo.srcObject = null;
+  cameraBox.classList.remove('show');
+}
+closeCameraBtn.addEventListener('click', stopCamera);
+
+async function captureAndRecognize(){
+  if(!cameraVideo.videoWidth) return;
+  cameraCanvas.width = cameraVideo.videoWidth;
+  cameraCanvas.height = cameraVideo.videoHeight;
+  const ctx = cameraCanvas.getContext('2d');
+  ctx.drawImage(cameraVideo,0,0,cameraCanvas.width,cameraCanvas.height);
+
+  const blob = await new Promise(resolve=>cameraCanvas.toBlob(resolve,'image/jpeg',0.94));
+  if(!blob) return;
+  const file = new File([blob], 'keele-app-kaamera.jpg', {type:'image/jpeg'});
+  stopCamera();
+  await handleImageSelection(file);
+}
+takePhotoBtn.addEventListener('click', captureAndRecognize);
+redetectBtn.addEventListener('click', async()=>{
+  if(!cameraStream){ await openInternalCamera(); return; }
+  await captureAndRecognize();
+});
+
+// --- Failide import ---
+imageInput.addEventListener('change', e => handleImageSelection(e.target.files?.[0]));
+pdfInput.addEventListener('change', e => handlePdfSelection(e.target.files?.[0]));
+
+function showStatus(text, pct=0){
+  ocrStatus.classList.add('show');
+  ocrStatusText.textContent = text;
+  ocrProgressBar.style.width = Math.max(0,Math.min(100,pct))+'%';
+}
+
+async function recognizeImage(file){
+  if(typeof Tesseract === 'undefined') throw new Error('OCR-moodulit ei õnnestunud laadida.');
+  const lang = OCR_LANG[sourceLang.value] || 'eng';
+  const worker = await Tesseract.createWorker(lang,1,{
+    logger:m=>{
+      if(typeof m.progress==='number'){
+        showStatus(
+          m.status==='recognizing text' ? 'Tuvastan pildilt teksti…' : 'Valmistan OCR-i ette…',
+          Math.round(m.progress*100)
+        );
+      }
+    }
+  });
+  try{
+    const result = await worker.recognize(file);
+    return (result?.data?.text || '').trim();
+  } finally {
+    try{ await worker.terminate(); }catch{}
+  }
+}
+
+async function handleImageSelection(file){
+  if(!file) return;
+  if(!file.type.startsWith('image/')) return alert('Palun vali pildifail.');
+
+  const url = URL.createObjectURL(file);
+  imagePreview.src = url;
+  previewWrap.classList.add('show');
+  showStatus('Laadin tekstituvastust…',0);
+
+  try{
+    const text = await recognizeImage(file);
+    if(!text) throw new Error('Pildilt ei leitud teksti.');
+    input.value = text;
+    renderText();
+    showStatus('Tekst on pildilt tuvastatud.',100);
+  }catch(err){
+    console.error(err);
+    showStatus('OCR ebaõnnestus: '+(err.message||'tundmatu viga'),0);
+  }finally{
+    imageInput.value='';
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+}
+
+async function loadPdfJs(){
+  const lib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@5.5.207/build/pdf.mjs');
+  lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.5.207/build/pdf.worker.mjs';
+  return lib;
+}
+function pdfItemsToText(items){
+  if(!items?.length) return '';
+  const rows=[], tolerance=4;
+  for(const item of items){
+    const text=(item.str||'').trim();
+    if(!text) continue;
+    const x=item.transform?.[4]??0, y=item.transform?.[5]??0;
+    let row=rows.find(r=>Math.abs(r.y-y)<=tolerance);
+    if(!row){ row={y,parts:[]}; rows.push(row); }
+    row.parts.push({x,text});
+  }
+  rows.sort((a,b)=>b.y-a.y);
+  return rows.map(row=>{
+    row.parts.sort((a,b)=>a.x-b.x);
+    return row.parts.map(p=>p.text).join(' ')
+      .replace(/\s+([,.;:!?])/g,'$1').replace(/\s+/g,' ').trim();
+  }).filter(Boolean).join('\n');
+}
+
+async function handlePdfSelection(file){
+  if(!file) return;
+  if(file.type!=='application/pdf' && !file.name.toLowerCase().endsWith('.pdf')){
+    return alert('Palun vali PDF-fail.');
+  }
+  previewWrap.classList.remove('show');
+  showStatus('Avan PDF-faili…',0);
+
+  let pdf=null, worker=null, usedOcr=false;
+  try{
+    const pdfjsLib=await loadPdfJs();
+    pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    const pages=[];
+
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n);
+      showStatus(`Loen PDF-i: lehekülg ${n} / ${pdf.numPages}…`,Math.round(((n-1)/pdf.numPages)*100));
+      const content=await page.getTextContent();
+      let text=pdfItemsToText(content.items);
+
+      if(text.replace(/\s/g,'').length<20){
+        usedOcr=true;
+        if(!worker){
+          const lang=OCR_LANG[sourceLang.value]||'eng';
+          worker=await Tesseract.createWorker(lang,1,{
+            logger:m=>{
+              if(m.status==='recognizing text' && typeof m.progress==='number'){
+                showStatus(`Teen OCR-i: lehekülg ${n} / ${pdf.numPages}…`,
+                  Math.round((((n-1)+m.progress)/pdf.numPages)*100));
+              }
+            }
+          });
+        }
+        const viewport=page.getViewport({scale:2});
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.ceil(viewport.width); canvas.height=Math.ceil(viewport.height);
+        await page.render({canvasContext:canvas.getContext('2d',{willReadFrequently:true}),viewport}).promise;
+        const result=await worker.recognize(canvas);
+        text=(result?.data?.text||'').trim();
+      }
+      if(text) pages.push(pdf.numPages>1?`--- Lehekülg ${n} ---\n${text}`:text);
+    }
+
+    const finalText=pages.join('\n\n').trim();
+    if(!finalText) throw new Error('PDF-ist ei leitud teksti.');
+    input.value=finalText; renderText();
+    showStatus(usedOcr?'PDF valmis; vajadusel kasutati OCR-i.':'PDF-i tekstikiht loeti välja.',100);
+  }catch(err){
+    console.error(err);
+    showStatus('PDF-i lugemine ebaõnnestus: '+(err.message||'tundmatu viga'),0);
+  }finally{
+    if(worker){try{await worker.terminate();}catch{}}
+    if(pdf){try{await pdf.destroy();}catch{}}
+    pdfInput.value='';
+  }
+}
+
+// --- Jagamise vastuvõtt PWA-s ---
+function openShareDb(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(SHARE_DB,1);
+    req.onupgradeneeded=()=>{
+      if(!req.result.objectStoreNames.contains(SHARE_STORE)){
+        req.result.createObjectStore(SHARE_STORE,{keyPath:'id'});
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function takeIncomingShare(){
+  const db=await openShareDb();
+  const payload=await new Promise((resolve,reject)=>{
+    const tx=db.transaction(SHARE_STORE,'readwrite');
+    const store=tx.objectStore(SHARE_STORE);
+    const get=store.get('latest');
+    get.onsuccess=()=>{
+      const value=get.result||null;
+      store.delete('latest');
+      resolve(value);
+    };
+    get.onerror=()=>reject(get.error);
+  });
+  db.close();
+  return payload;
+}
+
+async function consumeSharedContent(){
+  const params=new URLSearchParams(location.search);
+  if(params.get('share_error')==='1'){
+    showStatus('Jagatud sisu vastuvõtmine ebaõnnestus.',0);
+    history.replaceState({},'',location.pathname);
+    return;
+  }
+  if(params.get('shared')!=='1') return;
+
+  try{
+    const p=await takeIncomingShare();
+    history.replaceState({},'',location.pathname);
+    if(!p) return;
+
+    const textual=[p.title,p.text,p.url].filter(Boolean).join('\n').trim();
+    if(textual){
+      input.value=textual;
+      renderText();
+      showStatus('Jagatud tekst võeti Arbyco Ling Lern rakendusse vastu.',100);
+    }
+
+    const files=p.files||[];
+    if(files.length){
+      const file=files[0];
+      if(file.type?.startsWith('image/')) await handleImageSelection(file);
+      else if(file.type==='application/pdf' || file.name?.toLowerCase().endsWith('.pdf')) await handlePdfSelection(file);
+    }
+  }catch(err){
+    console.error(err);
+    showStatus('Jagatud sisu lugemine ebaõnnestus.',0);
+  }
+}
+
+
+// --- Kogu teksti tõlge ---
+function updateFullTranslationDirection(){
+  fullTranslationLang.textContent =
+    `${sourceLang.options[sourceLang.selectedIndex].text} → ${targetLang.options[targetLang.selectedIndex].text}`;
+}
+
+function setTranslationProgress(text, pct, show=true){
+  translationProgress.classList.toggle('show', show);
+  translationProgressText.textContent = text;
+  translationProgressBar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+
+function splitLongPart(part, maxLen=430){
+  const out = [];
+  let rest = part.trim();
+
+  while(rest.length > maxLen){
+    let cut = -1;
+
+    // Eelista lause- või kirjavahemärgi piiri.
+    const candidates = ['. ', '! ', '? ', '; ', ': ', ', '];
+    for(const token of candidates){
+      const pos = rest.lastIndexOf(token, maxLen);
+      if(pos > cut) cut = pos + token.length - 1;
+    }
+
+    // Kui sobivat lausepiiri ei ole, lõika tühiku kohalt.
+    if(cut < Math.floor(maxLen * 0.55)){
+      cut = rest.lastIndexOf(' ', maxLen);
+    }
+    if(cut < 1) cut = maxLen;
+
+    out.push(rest.slice(0, cut + 1).trim());
+    rest = rest.slice(cut + 1).trim();
+  }
+
+  if(rest) out.push(rest);
+  return out;
+}
+
+function splitTextForTranslation(text, maxLen=430){
+  // Säilitame lõikude järjekorra. Iga API päring jääb piisavalt lühikeseks.
+  const paragraphs = text.replace(/\r\n/g, '\n').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const chunks = [];
+
+  for(const paragraph of paragraphs){
+    if(paragraph.length <= maxLen){
+      chunks.push(paragraph);
+    }else{
+      chunks.push(...splitLongPart(paragraph, maxLen));
+    }
+  }
+  return chunks;
+}
+
+async function translateTextChunk(chunk, src, dst){
+  if(src === dst) return chunk;
+
+  const key = `${src}|${dst}|${chunk}`;
+  if(fullTranslationCache.has(key)) return fullTranslationCache.get(key);
+
+  const url =
+    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}` +
+    `&langpair=${encodeURIComponent(src + '|' + dst)}`;
+
+  const response = await fetch(url);
+  if(!response.ok) throw new Error(`Tõlketeenus vastas veaga ${response.status}.`);
+
+  const data = await response.json();
+  if(data?.responseStatus && Number(data.responseStatus) >= 400){
+    throw new Error(data.responseDetails || 'Tõlketeenus tagastas vea.');
+  }
+
+  const result = data?.responseData?.translatedText;
+  if(!result) throw new Error('Tõlget ei leitud.');
+
+  fullTranslationCache.set(key, result);
+  return result;
+}
+
+async function translateWholeText(){
+  const text = input.value.trim();
+  if(!text){
+    alert('Sisesta või skanni kõigepealt tekst.');
+    return;
+  }
+
+  const src = sourceLang.value;
+  const dst = targetLang.value;
+
+  translateAllBtnTop.disabled = true;
+  translatedText.value = '';
+
+  try{
+    if(src === dst){
+      translatedText.value = text;
+      setTranslationProgress('Lähte- ja tõlkekeel on samad. Tekst kopeeriti.', 100, true);
+      return;
+    }
+
+    const chunks = splitTextForTranslation(text);
+    if(!chunks.length) throw new Error('Tõlgitavat teksti ei leitud.');
+
+    const translatedChunks = [];
+
+    for(let i=0; i<chunks.length; i++){
+      const pctBefore = Math.round((i / chunks.length) * 100);
+      setTranslationProgress(
+        `Tõlgin osa ${i + 1} / ${chunks.length}…`,
+        pctBefore,
+        true
+      );
+
+      const translated = await translateTextChunk(chunks[i], src, dst);
+      translatedChunks.push(translated);
+
+      // Näita tulemust juba töö käigus.
+      translatedText.value = translatedChunks.join('\n\n');
+      setTranslationProgress(
+        `Tõlgitud ${i + 1} / ${chunks.length} osa.`,
+        Math.round(((i + 1) / chunks.length) * 100),
+        true
+      );
+    }
+
+    setTranslationProgress('Kogu tekst on tõlgitud.', 100, true);
+  }catch(err){
+    console.error(err);
+    setTranslationProgress(
+      'Kogu teksti tõlkimine ebaõnnestus: ' + (err?.message || 'tundmatu viga'),
+      0,
+      true
+    );
+  }finally{
+    translateAllBtnTop.disabled = false;
+  }
+}
+
+
+
+
+learnBtn.addEventListener('click',()=>{
+ renderText(); learningSection.classList.add('show'); translationSection.classList.remove('show');
+ learningSection.scrollIntoView({behavior:'smooth',block:'start'})
+});
+translateAllBtnTop.addEventListener('click',async()=>{
+ translationSection.classList.add('show'); learningSection.classList.remove('show');
+ translationSection.scrollIntoView({behavior:'smooth',block:'start'}); await translateWholeText()
+});
+clearInputBtn.addEventListener('click',()=>{
+ input.value=''; translatedText.value=''; reader.innerHTML=''; setTranslationProgress('',0,false)
+});
+clearLearningBtn.addEventListener('click',()=>{reader.innerHTML='';learningSection.classList.remove('show')});
+
+copyTranslationBtn.addEventListener('click', async()=>{
+  const text = translatedText.value.trim();
+  if(!text){
+    alert('Tõlkeaken on tühi.');
+    return;
+  }
+
+  try{
+    await navigator.clipboard.writeText(text);
+    const old = copyTranslationBtn.textContent;
+    copyTranslationBtn.textContent = '✓ Kopeeritud';
+    setTimeout(()=>copyTranslationBtn.textContent = old, 1300);
+  }catch{
+    translatedText.focus();
+    translatedText.select();
+    alert('Automaatne kopeerimine ei ole lubatud. Tekst on märgitud – vali „Kopeeri“.');
+  }
+});
+
+clearTranslationBtn.addEventListener('click', ()=>{
+  translatedText.value = '';
+  setTranslationProgress('', 0, false);
+});
+
+
+// --- Õppetekst ja tõlge ---
+function segmentSentences(text){
+  if(typeof Intl !== 'undefined' && Intl.Segmenter){
+    try{
+      const segmenter = new Intl.Segmenter(sourceLang.value, {granularity:'sentence'});
+      return [...segmenter.segment(text)].map(x=>x.segment).filter(x=>x.trim());
+    }catch{}
+  }
+  return text.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || [text];
+}
+
+function renderText(){
+  const text=input.value.trim();
+  if(!text){
+    reader.innerHTML='<span class="vocab-empty">Sisesta kõigepealt tekst.</span>';
+    return;
+  }
+
+  const sentences=segmentSentences(text);
+
+  reader.innerHTML=sentences.map(sentence=>{
+    const cleanSentence=sentence.trim();
+    const parts=sentence.match(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*|[^\p{L}\p{M}]+/gu)||[];
+
+    return parts.map(part=>{
+      const isWord=/^[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*$/u.test(part);
+      return isWord
+        ? `<span class="word" tabindex="0" data-word="${esc(part)}" data-sentence="${esc(cleanSentence)}">${esc(part)}</span>`
+        : esc(part);
+    }).join('');
+  }).join('');
+
+  bindWords();
+}
+function bindWords(){
+  document.querySelectorAll('.word').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{tooltipPinned=false;clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>openWord(el),280);});
+    el.addEventListener('mouseleave',()=>{clearTimeout(hoverTimer);setTimeout(()=>{if(!tooltip.matches(':hover')&&!tooltipPinned)hideTooltip();},120);});
+    el.addEventListener('focus',()=>openWord(el));
+    el.addEventListener('blur',()=>setTimeout(()=>{if(!tooltip.matches(':hover')&&!tooltipPinned)hideTooltip();},120));
+    el.addEventListener('click',e=>{e.stopPropagation();tooltipPinned=true;openWord(el);});
+  });
+}
+async function openWord(el){
+ activeWordEl=el;
+ const word=el.dataset.word, sentence=el.dataset.sentence||'';
+ tooltip.innerHTML=`<div class="term">${esc(word)}</div><div class="translation">Tõlgin sõna…</div><div class="status">${esc(sourceLang.options[sourceLang.selectedIndex].text)} → ${esc(targetLang.options[targetLang.selectedIndex].text)}</div>${sentence?'<div class="sentence-box"><div class="sentence-translated">Tõlgin lauset…</div></div>':''}`;
+ tooltip.classList.add('show'); positionNear(el);
+ try{
+   const [translation,sentenceTranslation]=await Promise.all([
+     translateWord(word),
+     sentence?translateTextChunk(sentence,sourceLang.value,targetLang.value):Promise.resolve('')
+   ]);
+   if(activeWordEl===el)renderTooltip(word,translation,el,sentence,sentenceTranslation);
+ }catch(err){if(activeWordEl===el)renderTooltipError(word,err.message||'Tõlke laadimine ebaõnnestus.',el)}
+}
+async function translateWord(word){
+  const src=sourceLang.value,dst=targetLang.value,clean=normalizeWord(word),key=`${src}|${dst}|${clean}`;
+  if(src===dst) return clean;
+  if(translateCache.has(key)) return translateCache.get(key);
+  const url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(src+'|'+dst)}`;
+  const response=await fetch(url);
+  if(!response.ok) throw new Error(`Tõlketeenus vastas veaga ${response.status}.`);
+  const data=await response.json();
+  const translated=data?.responseData?.translatedText;
+  if(!translated) throw new Error('Tõlget ei leitud.');
+  translateCache.set(key,translated);
+  return translated;
+}
+function renderTooltip(word,translation,el,sentence='',sentenceTranslation=''){
+ const starred=isStarred(word,sourceLang.value,targetLang.value);
+ tooltip.innerHTML=`
+  <div class="term">${esc(word)}</div>
+  <div class="translation">→ ${esc(translation)}</div>
+  <div class="status">${esc(sourceLang.options[sourceLang.selectedIndex].text)} → ${esc(targetLang.options[targetLang.selectedIndex].text)}</div>
+  <div class="tools">
+   <button id="speakBtn">🔊 Kuula</button>
+   <button id="starBtn" class="${starred?'starred':''}">${starred?'★ Sõnavaras':'☆ Lisa sõna sõnavarasse'}</button>
+  </div>
+  ${sentence?`<div class="sentence-box"><div class="sentence-original">${esc(sentence)}</div><div class="sentence-translated">→ ${esc(sentenceTranslation||'Tõlget ei leitud')}</div></div>`:''}`;
+ tooltip.classList.add('show');positionNear(el);
+ document.getElementById('speakBtn').onclick=e=>{e.stopPropagation();speakWord(word,sourceLang.value)};
+ document.getElementById('starBtn').onclick=e=>{e.stopPropagation();toggleVocab(word,translation,sourceLang.value,targetLang.value);renderTooltip(word,translation,el,sentence,sentenceTranslation)};
+}
+function renderTooltipError(word,message,el){
+  tooltip.innerHTML=`<div class="term">${esc(word)}</div><div class="translation error">Tõlget ei saanud laadida.</div>
+  <div class="status">${esc(message)}</div><div class="tools"><button id="speakBtn">🔊 Kuula</button></div>`;
+  tooltip.classList.add('show'); positionNear(el);
+  document.getElementById('speakBtn').onclick=e=>{e.stopPropagation();speakWord(word,sourceLang.value);};
+}
+function positionNear(el){
+  requestAnimationFrame(()=>{
+    const r=el.getBoundingClientRect(),t=tooltip.getBoundingClientRect(),gap=10;
+    let left=r.left,top=r.bottom+gap;
+    if(left+t.width>innerWidth-10)left=innerWidth-t.width-10;
+    if(left<10)left=10;
+    if(top+t.height>innerHeight-10)top=r.top-t.height-gap;
+    tooltip.style.left=left+'px'; tooltip.style.top=Math.max(10,top)+'px';
+  });
+}
+function hideTooltip(){tooltip.classList.remove('show');activeWordEl=null;}
+tooltip.addEventListener('mouseleave',()=>setTimeout(()=>{if(!tooltipPinned)hideTooltip();},100));
+document.addEventListener('click',e=>{if(!tooltip.contains(e.target)&&!e.target.classList.contains('word')){tooltipPinned=false;hideTooltip();}});
+
+// --- Häälduse kiirus ---
+function normalizeSpeechRate(value){
+  const n = Number(value);
+  if(!Number.isFinite(n)) return 0.7;
+  return Math.max(0.5, Math.min(1.2, n));
+}
+function updateSpeechRateUi(){
+  const value = normalizeSpeechRate(speechRate.value);
+  speechRate.value = value.toFixed(1);
+  speechRateValue.textContent = value.toFixed(1).replace('.', ',') + '×';
+}
+const savedSpeechRate = localStorage.getItem(SPEECH_RATE_KEY);
+if(savedSpeechRate !== null){ speechRate.value = normalizeSpeechRate(savedSpeechRate).toFixed(1); }
+updateSpeechRateUi();
+speechRate.addEventListener('input',()=>{
+  updateSpeechRateUi();
+  localStorage.setItem(SPEECH_RATE_KEY, String(normalizeSpeechRate(speechRate.value)));
+});
+
+// --- Kõnesüntees ---
+function speakWord(word,lang){
+  if(!('speechSynthesis' in window)) return alert('Kõnesüntees ei ole selles brauseris saadaval.');
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(word);
+  u.lang=SPEECH_LANG[lang]||lang; u.rate=normalizeSpeechRate(speechRate.value);
+  const voices=speechSynthesis.getVoices();
+  u.voice=voices.find(v=>v.lang.toLowerCase()===u.lang.toLowerCase()) ||
+          voices.find(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase())) || null;
+  speechSynthesis.speak(u);
+}
+
+// --- Sõnavara ---
+function loadVocab(){try{return JSON.parse(localStorage.getItem(VOCAB_KEY)||'[]');}catch{return[];}}
+function saveVocab(){localStorage.setItem(VOCAB_KEY,JSON.stringify(vocab));renderVocab();}
+function vocabId(word,src,dst){return `${src}|${dst}|${normalizeWord(word)}`;}
+function isStarred(word,src,dst){const id=vocabId(word,src,dst);return vocab.some(x=>x.id===id);}
+function toggleVocab(word,translation,src,dst){
+  const id=vocabId(word,src,dst),i=vocab.findIndex(x=>x.id===id);
+  if(i>=0)vocab.splice(i,1);else vocab.unshift({id,word,translation,src,dst,addedAt:new Date().toISOString()});
+  saveVocab();
+}
+function renderVocab(){
+  countBadge.textContent=`${vocab.length} sõna`;
+  if(!vocab.length){vocabBox.innerHTML='<div class="vocab-empty">Sõnu pole veel salvestatud.</div>';return;}
+  vocabBox.innerHTML=`<div class="vocab-list">${vocab.map((x,i)=>`
+    <div class="vocab-row">
+      <div><span class="vocab-word">${esc(x.word)}</span> <span class="badge">${esc(x.src)} → ${esc(x.dst)}</span></div>
+      <div class="vocab-trans">${esc(x.translation)}</div>
+      <div><button class="smallbtn" data-speak="${i}">🔊</button><button class="smallbtn" data-del="${i}">✕</button></div>
+    </div>`).join('')}</div>`;
+  vocabBox.querySelectorAll('[data-speak]').forEach(b=>b.onclick=()=>{const x=vocab[Number(b.dataset.speak)];speakWord(x.word,x.src);});
+  vocabBox.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{vocab.splice(Number(b.dataset.del),1);saveVocab();});
+}
+
+document.getElementById('clearVocabBtn').onclick=()=>{if(confirm('Kas kustutada kõik õpitavad sõnad?')){vocab=[];saveVocab();}};
+document.getElementById('exportBtn').onclick=()=>{
+  if(!vocab.length)return alert('Õpitavate sõnade nimekiri on tühi.');
+  const rows=[['sõna','tõlge','lähtekeel','tõlkekeel','lisatud'],...vocab.map(x=>[x.word,x.translation,x.src,x.dst,x.addedAt])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(';')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='Arbyco Ling Lern-opitavad-sonad.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+sourceLang.addEventListener('change',()=>{translateCache.clear();fullTranslationCache.clear();hideTooltip();updateFullTranslationDirection();});
+targetLang.addEventListener('change',()=>{translateCache.clear();fullTranslationCache.clear();hideTooltip();updateFullTranslationDirection();});
+
+updateFullTranslationDirection();
+renderText();
+renderVocab();
+consumeSharedContent();
+</script>
+</body>
+</html>
